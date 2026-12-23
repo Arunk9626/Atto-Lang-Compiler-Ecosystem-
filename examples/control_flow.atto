@@ -1,0 +1,30 @@
+// Control Flow & Standard Library Example in AttoLang
+
+fn classify(n: int) -> string {
+    if (n < 0) {
+        return "negative";
+    } else if (n == 0) {
+        return "zero";
+    }
+    return "positive";
+}
+
+fn main() -> int {
+    let values: [int] = [-3, 0, 4, 9, 16];
+    let sum: int = 0;
+    let idx: int = 0;
+
+    while (idx < len(values)) {
+        let v: int = values[idx];
+        sum = sum + v;
+        println(to_string(v) + " is " + classify(v));
+        idx = idx + 1;
+    }
+
+    println("Sum:", sum);
+    println("sqrt(16):", sqrt(16));
+    println("pow(2, 8):", pow(2, 8));
+    println("upper:", upper("attolang"));
+    assert(sum == 26, "Sum should equal 26");
+    return 0;
+}

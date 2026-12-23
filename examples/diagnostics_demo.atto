@@ -1,0 +1,13 @@
+// Diagnostics Demo — Intentional errors for testing compiler diagnostics
+
+fn add(a: int, b: int) -> int {
+    return a + b;
+}
+
+fn main() -> int {
+    const version: int = 1;
+    version = 2;
+    let result: int = add(10, "wrong");
+    println(total);
+    return 0;
+}

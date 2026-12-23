@@ -1,0 +1,16 @@
+// Fibonacci — Recursive and Iterative Example in AttoLang
+
+fn fib(n: int) -> int {
+    if (n <= 1) {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() -> int {
+    println("Fibonacci sequence (0..10):");
+    for (let i: int = 0; i <= 10; i = i + 1) {
+        println("fib(" + to_string(i) + ") =", fib(i));
+    }
+    return 0;
+}

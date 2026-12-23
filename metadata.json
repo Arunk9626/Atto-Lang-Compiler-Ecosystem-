@@ -1,0 +1,6 @@
+{
+  "name": "AttoLang Compiler Ecosystem",
+  "description": "Original programming language, C++20 compiler (attoc), IR optimizer, LLVM IR emitter, step debugger, test suite, and optional AI coding assistant. Created & Developed Alex D Mills. An Original AI-Powered Application.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

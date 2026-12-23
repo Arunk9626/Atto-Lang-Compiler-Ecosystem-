@@ -1,0 +1,17 @@
+// HelloAtto — Atto-Lang Introductory Example
+// Created & Developed Alex D Mills
+// An Original AI-Powered Application
+// © 2026 All Rights Reserved. No Unauthorized Copying or Redistribution.
+
+fn greet(name: string) -> string {
+    return "Hello, " + name + " from Atto-Lang!";
+}
+
+fn main() -> int {
+    let language: string = "Atto-Lang";
+    const year: int = 2026;
+    println(greet(language));
+    println("Compiler ecosystem year:", year);
+    println("Length of name:", len(language));
+    return 0;
+}

@@ -1,0 +1,31 @@
+// Structs — Aggregate Types and Geometry Example in AttoLang
+
+struct Point {
+    x: int;
+    y: int;
+}
+
+struct Rect {
+    origin: Point;
+    width: int;
+    height: int;
+}
+
+fn manhattan(a: Point, b: Point) -> int {
+    return abs(a.x - b.x) + abs(a.y - b.y);
+}
+
+fn area(r: Rect) -> int {
+    return r.width * r.height;
+}
+
+fn main() -> int {
+    let p1: Point = Point { x: 2, y: 5 };
+    let p2: Point = Point { x: 11, y: 17 };
+    let box: Rect = Rect { origin: p1, width: 12, height: 8 };
+
+    println("Manhattan distance:", manhattan(p1, p2));
+    println("Rectangle area:", area(box));
+    println("Origin X:", box.origin.x);
+    return 0;
+}

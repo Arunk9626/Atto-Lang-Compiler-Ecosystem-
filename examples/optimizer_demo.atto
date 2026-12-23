@@ -1,0 +1,15 @@
+// Optimizer Showcase — Constant Folding, Algebraic Simplification & DCE
+
+fn compute(x: int) -> int {
+    let folded: int = 6 * 7 + 8;
+    let simplified: int = x * 1 + 0;
+    let zeroed: int = x * 0;
+    let unused_temp: int = 100 + 200;
+    return folded + simplified + zeroed;
+    let dead: int = 999;
+}
+
+fn main() -> int {
+    println("compute(10) =", compute(10));
+    return 0;
+}
