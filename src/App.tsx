@@ -111,6 +111,25 @@ export default function App() {
   });
   const [rollbackOpen, setRollbackOpen] = useState(false);
   const [rollbackNotice, setRollbackNotice] = useState<string | null>(null);
+  const rollbackMenuRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!rollbackOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rollbackMenuRef.current && !rollbackMenuRef.current.contains(e.target as Node)) {
+        setRollbackOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setRollbackOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [rollbackOpen]);
 
   useEffect(() => {
     try {
@@ -165,10 +184,13 @@ export default function App() {
 
       setCompiling(true);
       setApiError(null);
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
       try {
         const res = await fetch("/api/attoc/compile", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             source: targetSrc,
             filename: targetFile,
@@ -197,13 +219,18 @@ export default function App() {
             setInspectorTab("optimizer");
           }
         }
-      } catch {
-        setApiError("Unable to reach the attoc compiler server.");
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          setApiError("Compiler request timed out after 12 seconds. Please try again.");
+        } else {
+          setApiError("Unable to reach the attoc compiler server.");
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         setCompiling(false);
       }
     },
-    [source, filename, command, optLevel, breakpoints]
+    [source, filename, command, optLevel, breakpoints, saveRestorePoint]
   );
 
   const runTests = useCallback(async () => {
@@ -382,19 +409,23 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f9fb] dark:bg-[#0b1019] text-slate-900 dark:text-slate-100">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 h-14 px-6 bg-white/95 dark:bg-[#0d1422]/95 backdrop-blur border-b border-slate-200 dark:border-[#232f44] flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-50 h-14 px-6 bg-white/95 dark:bg-[#0d1422]/95 backdrop-blur border-b border-slate-200 dark:border-[#232f44] flex items-center justify-between gap-8">
         {/* Zone 1: Single-element Brand Wordmark */}
         <button
           type="button"
-          onClick={() => setView("workbench")}
-          className="font-bold text-lg tracking-tight text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors whitespace-nowrap shrink-0"
+          onClick={() => {
+            setRollbackOpen(false);
+            setView("workbench");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="cursor-pointer font-bold text-lg tracking-tight text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors whitespace-nowrap shrink-0 h-full flex items-center"
           style={{ fontFamily: "var(--font-display)" }}
         >
           Atto-Lang
         </button>
 
         {/* Zone 2: 5 clean single-line navigation links */}
-        <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium">
+        <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium h-full">
           {navItems.map((item) => {
             const active = view === item.id;
             return (
@@ -402,12 +433,17 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => {
+                  setRollbackOpen(false);
                   setView(item.id);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                   if (item.id === "debugger" && (!result?.trace || result.trace.length === 0)) {
-                    void runCompiler({ cmd: "debug" });
+                    void runCompiler({ cmd: "debug", skipBackup: true });
+                  }
+                  if (item.id === "tests" && !testSuite) {
+                    void runTests();
                   }
                 }}
-                className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer h-full px-1 inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? "border-blue-700 dark:border-blue-500 text-slate-900 dark:text-slate-50"
                     : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -424,11 +460,12 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
+              setRollbackOpen(false);
               setView("workbench");
               void runCompiler({ cmd: command });
             }}
             disabled={compiling}
-            className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium rounded-md bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0"
+            className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium rounded-md bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white transition-colors whitespace-nowrap shrink-0"
           >
             {compiling ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
             {compiling ? "Compiling..." : "Run attoc"}
@@ -536,7 +573,7 @@ export default function App() {
                   <Undo2 className="w-3.5 h-3.5" />
                   Undo
                 </button>
-                <div className="relative">
+                <div className="relative" ref={rollbackMenuRef}>
                   <button
                     type="button"
                     onClick={() => setRollbackOpen((o) => !o)}
